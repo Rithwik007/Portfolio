@@ -25,7 +25,8 @@ export function Projects() {
 
       <div className="flex flex-col gap-6">
         {projects.map((p, idx) => (
-          <article key={p.id} className="card reveal grid overflow-hidden lg:grid-cols-2">
+          <div key={p.id} className="reveal">
+          <article data-tilt className="card grid overflow-hidden lg:grid-cols-2">
             <a
               href={p.demoUrl ?? p.repoUrl}
               target="_blank"
@@ -54,7 +55,9 @@ export function Projects() {
               <p className="font-mono text-xs text-fg-subtle">
                 {String(idx + 1).padStart(2, '0')} · {p.kind}
               </p>
-              <h3 className="mt-3 text-2xl font-semibold tracking-tight text-fg">{p.title}</h3>
+              <h3 className="mt-3 text-2xl font-semibold tracking-tight text-fg">
+                <span data-scramble>{p.title}</span>
+              </h3>
               <p className="mt-4 leading-relaxed text-fg-muted">{p.description}</p>
               <ul className="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
                 {p.tags.map((t) => (
@@ -79,6 +82,7 @@ export function Projects() {
               </div>
             </div>
           </article>
+          </div>
         ))}
 
         <div className="reveal flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line-strong p-10 text-center">

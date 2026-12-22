@@ -1,6 +1,7 @@
 import { GraduationCap, Sparkles, Briefcase, Trophy, BookOpen } from 'lucide-react';
 import { site } from '@/content/site';
 import { SectionHeader } from './SectionHeader';
+import { CountUp } from './CountUp';
 
 export function About() {
   const edu = site.education;
@@ -57,7 +58,9 @@ export function About() {
             {site.stats.map((s) => (
               <div key={s.label} className="flex flex-col-reverse">
                 <dt className="mt-2 text-xs text-fg-subtle sm:text-sm">{s.label}</dt>
-                <dd className="text-3xl font-semibold tracking-tight text-fg sm:text-5xl">{s.value}</dd>
+                <dd className="text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
+                  <CountUp value={s.value} />
+                </dd>
               </div>
             ))}
           </dl>

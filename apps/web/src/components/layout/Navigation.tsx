@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Command } from 'lucide-react';
 import { cn } from '@portfolio/ui';
 import { site } from '@/content/site';
+import { Logo } from './Logo';
 
 const links = [
   { id: 'about', label: 'About' },
@@ -71,18 +72,14 @@ export function Navigation() {
       <nav
         aria-label="Main"
         className={cn(
-          'flex w-full max-w-3xl items-center justify-between rounded-full border px-2 py-2 transition-[background-color,border-color,box-shadow] duration-300',
+          'flex w-full items-center justify-between rounded-full border py-2 transition-[max-width,padding,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
           scrolled || open
-            ? 'border-line bg-bg/75 shadow-[0_8px_32px_-12px_rgb(0_0_0/0.8)] backdrop-blur-xl'
-            : 'border-transparent bg-transparent',
+            ? 'max-w-3xl border-line bg-bg/75 px-2 shadow-[0_8px_32px_-12px_rgb(0_0_0/0.8)] backdrop-blur-xl'
+            : 'max-w-6xl border-transparent bg-transparent px-2 sm:px-4',
         )}
       >
-        <a
-          href="#hero"
-          className="flex size-10 items-center justify-center rounded-full font-mono text-sm font-semibold text-fg transition-colors hover:text-accent"
-          aria-label={`${site.name}, back to top`}
-        >
-          {site.shortName}
+        <a href="#hero" className="rounded-xl" aria-label={`${site.name}, back to top`}>
+          <Logo compact={scrolled} />
         </a>
 
         <ul className="hidden items-center gap-1 md:flex">
@@ -95,6 +92,7 @@ export function Navigation() {
                   'relative rounded-full px-4 py-2 text-sm transition-colors duration-200',
                   active === l.id ? 'bg-surface-hover text-fg' : 'text-fg-muted hover:text-fg',
                 )}
+                data-scramble
               >
                 {l.label}
               </a>
@@ -103,6 +101,15 @@ export function Navigation() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('open-command-palette'))}
+            className="hidden items-center gap-1.5 rounded-full border border-line px-3 py-2 font-mono text-xs text-fg-subtle transition-colors hover:border-line-strong hover:text-fg lg:inline-flex"
+            aria-label="Open command menu (Ctrl+K)"
+            aria-keyshortcuts="Control+K Meta+K"
+          >
+            <Command className="size-3.5" aria-hidden="true" /> K
+          </button>
           <a href={site.resume} target="_blank" rel="noopener" className="btn btn-primary hidden px-4 py-2 sm:inline-flex" data-magnetic>
             Resume <ArrowUpRight className="size-4" aria-hidden="true" />
           </a>

@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MessageCircle, X } from 'lucide-react';
 import { cn } from '@portfolio/ui';
 
@@ -11,6 +11,16 @@ const ChatPanel = dynamic(() => import('./ChatPanel').then((m) => m.ChatPanel), 
 export function ChatLauncher() {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
+
+  // Lets other UI (e.g. the command menu) open the assistant.
+  useEffect(() => {
+    const openAssistant = () => {
+      setLoaded(true);
+      setOpen(true);
+    };
+    window.addEventListener('open-assistant', openAssistant);
+    return () => window.removeEventListener('open-assistant', openAssistant);
+  }, []);
 
   return (
     <div className="fixed right-5 bottom-5 z-[60] sm:right-6 sm:bottom-6">

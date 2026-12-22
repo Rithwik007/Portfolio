@@ -272,3 +272,165 @@
     animation: none !important;
   }
 }
+
+/* ---------- Logo ---------- */
+.logo-mark {
+  background:
+    linear-gradient(var(--color-bg-elevated), var(--color-bg-elevated)) padding-box,
+    linear-gradient(135deg, rgb(94 234 212 / 0.9), rgb(255 255 255 / 0.08) 45%, rgb(94 234 212 / 0.35)) border-box;
+  border: 1px solid transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  transition:
+    box-shadow 0.3s,
+    transform 0.3s var(--ease-out-expo);
+}
+a:hover .logo-mark,
+.group:hover .logo-mark {
+  transform: rotate(-6deg) scale(1.05);
+  box-shadow:
+    0 0 24px -4px rgb(94 234 212 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+/* ---------- 3D tilt (project cards) ---------- */
+[data-tilt] {
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s var(--ease-out-expo);
+  will-change: transform;
+}
+[data-tilt][data-tilting] {
+  transition: transform 0.12s linear;
+}
+
+/* ---------- Text scramble: keep width steady while decoding ---------- */
+[data-scramble] {
+  display: inline-block;
+}
+
+/* ---------- Heading word reveal (JS adds .fx to <html>; no-JS users see text) ---------- */
+html.fx [data-words] > span {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(0.35em);
+  transition:
+    opacity 0.7s var(--ease-out-expo),
+    filter 0.7s var(--ease-out-expo),
+    transform 0.7s var(--ease-out-expo);
+  transition-delay: calc(var(--w, 0) * 70ms);
+}
+html.fx [data-words].is-in > span {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* ---------- Intro loader (first visit per session) ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg);
+  animation: intro-out 0.7s var(--ease-out-expo) 1.25s forwards;
+}
+html.intro-seen .intro {
+  display: none;
+}
+.intro-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.intro .logo-mark {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  font-size: 26px;
+  animation: intro-pop 0.6s var(--ease-out-expo) both;
+}
+.intro-name {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  color: var(--color-fg-muted);
+  text-transform: uppercase;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+  animation: intro-type 0.7s steps(16) 0.35s forwards;
+}
+.intro-bar {
+  width: 160px;
+  height: 1px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+.intro-bar::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left;
+  animation: grow-x-intro 1.1s var(--ease-out-expo) forwards;
+}
+/* Hero entrance waits for the intro when it is shown. */
+html:not(.intro-seen) .enter {
+  animation-delay: calc(1.45s + var(--i, 0) * 90ms);
+}
+@keyframes intro-out {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+@keyframes intro-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-12deg);
+  }
+}
+@keyframes intro-type {
+  to {
+    width: 25ch;
+  }
+}
+@keyframes grow-x-intro {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Lenis smooth scroll ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+  [data-tilt] {
+    transform: none !important;
+  }
+  html.fx [data-words] > span {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
