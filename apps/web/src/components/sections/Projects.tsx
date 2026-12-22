@@ -5,6 +5,7 @@ import { site } from '@/content/site';
 import { GitHubIcon } from '@/components/layout/Icons';
 import { SectionHeader } from './SectionHeader';
 import { CaseStudyDialog } from './CaseStudyDialog';
+import { ChatMock } from './ChatMock';
 
 export function Projects() {
   return (
@@ -36,13 +37,17 @@ export function Projects() {
                 idx % 2 === 1 ? 'lg:order-2 lg:border-l' : 'border-b lg:border-r lg:border-b-0'
               }`}
             >
-              <Image
-                src={p.image}
-                alt={p.imageAlt}
-                fill
-                sizes="(min-width: 1024px) 560px, 100vw"
-                className="object-cover object-top transition duration-700 ease-out group-hover:scale-[1.04]"
-              />
+              {p.image ? (
+                <Image
+                  src={p.image}
+                  alt={p.imageAlt}
+                  fill
+                  sizes="(min-width: 1024px) 560px, 100vw"
+                  className="object-cover object-top transition duration-700 ease-out group-hover:scale-[1.04]"
+                />
+              ) : (
+                <ChatMock />
+              )}
             </a>
 
             <div className="flex flex-col justify-center p-8 sm:p-10">

@@ -6,8 +6,9 @@ import { rateLimit } from '@/lib/rate-limit';
 
 export const maxDuration = 30;
 
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const DEFAULT_MODEL = 'openai/gpt-oss-20b';
+// Gemini's OpenAI-compatible endpoint (Google AI Studio key).
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const SYSTEM_PROMPT = buildSystemPrompt();
 
 export async function POST(req: NextRequest) {
@@ -23,25 +24,25 @@ export async function POST(req: NextRequest) {
   const parsed = chatRequestSchema.safeParse(await readJson(req));
   if (!parsed.success) return jsonError('Invalid chat request.', 400);
 
-  const apiKey = process.env.GROQ_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    console.error('[chat] GROQ_API_KEY is not set');
+    console.error('[chat] GEMINI_API_KEY is not set');
     return jsonError('The assistant is not available right now.', 503);
   }
 
-  const model = process.env.GROQ_MODEL || DEFAULT_MODEL;
+  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
 
   let upstream: Response;
   try {
-    upstream = await fetch(GROQ_URL, {
+    upstream = await fetch(GEMINI_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model,
         stream: true,
         temperature: 0.5,
-        max_completion_tokens: 600,
-        ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+        max_tokens: 1024,
+        reasoning_effort: 'low',
         messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...parsed.data.messages],
       }),
       signal: AbortSignal.any([req.signal, AbortSignal.timeout(25_000)]),
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest) {
 
   if (!upstream.ok || !upstream.body) {
     // Log the provider's reason server-side only; never forward it to visitors.
-    console.error('[chat] Groq error', upstream.status, (await upstream.text().catch(() => '')).slice(0, 500));
+    console.error('[chat] Gemini error', upstream.status, (await upstream.text().catch(() => '')).slice(0, 500));
     return upstream.status === 429
       ? jsonError('The assistant is busy. Please try again in a minute.', 429)
       : jsonError('The assistant is not available right now.', 502);

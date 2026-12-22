@@ -9,8 +9,8 @@ Live: https://portfolio-xi-gules-pzsso0bbxv.vercel.app
 - Minimal dark design: zinc neutrals with a single mint accent; colours checked for WCAG AA contrast.
 - Pointer effects: custom cursor (dot + trailing ring, hover/label states, click ripple), card spotlights, magnetic buttons and a page glow. These only run on mouse/trackpad, and touch and `prefers-reduced-motion` users get the native experience.
 - Scroll progress bar and scroll reveals use CSS scroll-driven animations (no JavaScript).
-- AI assistant backed by **Groq** (`openai/gpt-oss-20b` by default). The panel's code loads only when opened. The API route has rate limits, input caps, a same-origin check and token limits, and visitors can't send `system` prompts.
-- Contact form delivered by email through **Resend**, with server-side validation, a honeypot and rate limiting.
+- AI assistant backed by **Google Gemini** (`gemini-3.5-flash-lite` by default, via Gemini's OpenAI-compatible API). The panel's code loads only when opened. The API route has rate limits, input caps, a same-origin check and token limits, and visitors can't send `system` prompts.
+- Contact opens the visitor's **Gmail** with my address, a subject and their message pre-filled (plus a mailto fallback for other mail apps). No backend or API key needed.
 - SEO: metadata, Open Graph image, JSON-LD `Person`, `robots.txt`, `sitemap.xml`, web manifest and icon.
 - Security headers, no open image proxy, no secrets in the repo.
 
@@ -18,10 +18,10 @@ Live: https://portfolio-xi-gules-pzsso0bbxv.vercel.app
 
 ```
 apps/web/                  Next.js app
-  src/app/                 layout, page, API routes (chat, contact), SEO files
+  src/app/                 layout, page, chat API route, SEO files
   src/components/          layout (nav, footer, effects), sections, chat
   src/content/             site.ts (personal details) and projects.ts
-  src/lib/                 rate limiter, HTTP helpers, assistant prompt
+  src/lib/                 rate limiter, HTTP helpers, assistant prompt, mail links
 packages/content/          zod schemas and shared limits
 packages/ui/               Dialog primitive + cn() helper
 packages/design-tokens/    Tailwind v4 theme (theme.css)
@@ -41,14 +41,11 @@ npm run dev                                     # http://localhost:3000
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `GROQ_API_KEY` | for the assistant | https://console.groq.com/keys |
-| `GROQ_MODEL` | no | defaults to `openai/gpt-oss-20b` |
-| `RESEND_API_KEY` | for the contact form | https://resend.com/api-keys |
-| `CONTACT_TO_EMAIL` | no | inbox that receives messages |
-| `CONTACT_FROM_EMAIL` | no | sender; keep `onboarding@resend.dev` until you verify a domain |
+| `GEMINI_API_KEY` | for the assistant | Google AI Studio → https://aistudio.google.com/apikey |
+| `GEMINI_MODEL` | no | defaults to `gemini-3.5-flash-lite` |
 | `NEXT_PUBLIC_SITE_URL` | recommended | canonical URL for SEO |
 
-If a key is missing, the related feature shows a friendly "email me instead" message rather than breaking.
+If the key is missing, the assistant shows a friendly "email me instead" message rather than breaking.
 
 ## Scripts
 

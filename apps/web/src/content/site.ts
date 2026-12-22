@@ -6,9 +6,11 @@ export const site = {
   name: 'Rithwik Racharla',
   shortName: 'RR',
   role: 'Full Stack Developer',
-  roles: ['Full Stack Developer', 'Java Engineer', 'Agentic AI Builder', 'DSA Enthusiast'],
+  roles: ['Full Stack Developer', 'MERN Stack Developer', 'Java Developer', 'AI Automation Builder'],
   tagline:
-    'CS undergrad at VNR VJIET building full-stack web apps, solving hard DSA problems and exploring Agentic AI.',
+    'CS undergrad at VNR VJIET building full-stack MERN apps and AI automations, with 300+ DSA problems solved.',
+  objective:
+    'Seeking a Software Engineering internship to contribute to production systems and grow technical depth through hands-on problem-solving in a collaborative team.',
   location: 'Hyderabad, India',
   email: 'rithwikracharla@gmail.com',
   resume: '/Rithwik_Racharla_Resume.pdf',
@@ -23,19 +25,25 @@ export const site = {
     start: 2024,
     end: 2028,
     current: '3rd year',
+    cgpa: '8.93',
   },
-  availability: 'Open to internships, part-time roles and freelance projects',
-  interests: ['Algorithms', 'Scalable systems', 'Agentic AI'],
+  availability: 'Open to Software Engineering internships',
+  interests: ['Data structures & algorithms', 'Full-stack web', 'Agentic AI & automation'],
   stats: [
+    { value: '8.93', label: 'CGPA (out of 10)' },
     { value: '300+', label: 'DSA problems solved' },
-    { value: '2', label: 'Live full-stack projects' },
-    { value: '2028', label: 'Graduating' },
+    { value: '3', label: 'Shipped projects' },
   ],
+  competitive: [
+    'Solved 300+ DSA problems across LeetCode (100+), Codeforces and SmartInterviews.',
+    'Active participant in weekly and biweekly coding contests.',
+  ],
+  training: ['MERN Stack Development', 'Agentic AI Industrial Training', 'Data Structures & Algorithms, SmartInterviews (ongoing)'],
   skills: [
-    { group: 'Languages', items: ['Java', 'JavaScript', 'TypeScript', 'Python', 'SQL', 'HTML / CSS'] },
-    { group: 'Frontend', items: ['React', 'Next.js', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Recharts'] },
-    { group: 'Backend & Data', items: ['Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Supabase', 'Firebase', 'JWT', 'REST APIs'] },
-    { group: 'Tools & AI', items: ['Git & GitHub', 'Docker', 'AWS', 'Vercel', 'LLM APIs', 'Agentic AI'] },
+    { group: 'Languages', items: ['Java', 'Python', 'C', 'JavaScript'] },
+    { group: 'Web Development', items: ['React.js', 'Node.js', 'Express.js', 'HTML', 'CSS', 'REST API Design'] },
+    { group: 'Databases & Core', items: ['MongoDB', 'MySQL', 'Data Structures & Algorithms', 'OOP', 'Operating Systems'] },
+    { group: 'Tools & AI', items: ['Git', 'GitHub', 'VS Code', 'Vercel', 'n8n', 'Gemini API', 'LangChain'] },
   ],
 } as const;
 

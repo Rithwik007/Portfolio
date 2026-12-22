@@ -41,7 +41,7 @@ export function CaseStudyDialog({ title, tags, demoUrl, repoUrl, caseStudy: cs }
       <DialogContent className="max-h-[88svh] overflow-y-auto">
         <DialogHeader>
           <p className="font-mono text-xs text-accent">
-            {cs.role} · {cs.duration} · {cs.teamSize}
+            {[cs.role, cs.duration, cs.teamSize].filter(Boolean).join(' · ')}
           </p>
           <DialogTitle>{cs.title}</DialogTitle>
           <DialogDescription>{cs.subtitle}</DialogDescription>

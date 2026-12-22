@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { CHAT_LIMITS, CONTACT_LIMITS } from './limits';
+import { CHAT_LIMITS } from './limits';
 
 export const caseStudySchema = z.object({
   title: z.string(),
   subtitle: z.string(),
   role: z.string(),
-  duration: z.string(),
+  duration: z.string().optional(),
   teamSize: z.string(),
   challenge: z.string(),
   approach: z.string(),
@@ -21,7 +21,7 @@ export const projectSchema = z.object({
   kind: z.string(),
   description: z.string(),
   tags: z.array(z.string()).min(1),
-  image: z.string().startsWith('/'),
+  image: z.string().startsWith('/').optional(),
   imageAlt: z.string(),
   demoUrl: z.url().optional(),
   repoUrl: z.url().optional(),
@@ -31,19 +31,6 @@ export const projectSchema = z.object({
 });
 
 export const projectsSchema = z.array(projectSchema);
-
-/** Contact form — validated on the server (authoritative). */
-export const contactFormSchema = z.object({
-  name: z.string().trim().min(1, 'Please enter your name.').max(CONTACT_LIMITS.name),
-  email: z.email('Please enter a valid email address.').max(254),
-  message: z
-    .string()
-    .trim()
-    .min(CONTACT_LIMITS.messageMin, `Message must be at least ${CONTACT_LIMITS.messageMin} characters.`)
-    .max(CONTACT_LIMITS.message, `Message must be under ${CONTACT_LIMITS.message} characters.`),
-  /** Honeypot — real users never fill this hidden field. */
-  company: z.string().max(200).optional().default(''),
-});
 
 /** Chat — clients may only send user/assistant turns, never `system`. */
 export const chatMessageSchema = z.object({
@@ -66,6 +53,5 @@ export const chatRequestSchema = z.object({
 export type Project = z.infer<typeof projectSchema>;
 export type ProjectInput = z.input<typeof projectSchema>;
 export type CaseStudy = z.infer<typeof caseStudySchema>;
-export type ContactForm = z.infer<typeof contactFormSchema>;
 export type ChatMessage = z.infer<typeof chatMessageSchema>;
 export type ChatRequest = z.infer<typeof chatRequestSchema>;

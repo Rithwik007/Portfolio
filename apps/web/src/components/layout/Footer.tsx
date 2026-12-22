@@ -1,6 +1,7 @@
 import { Mail } from 'lucide-react';
 import { site } from '@/content/site';
 import { GitHubIcon, LinkedInIcon } from './Icons';
+import { gmailComposeUrl } from '@/lib/mail';
 
 const nav = [
   { href: '#about', label: 'About' },
@@ -44,7 +45,7 @@ export function Footer() {
           <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer" className="icon-btn" aria-label="LinkedIn (opens in a new tab)">
             <LinkedInIcon className="size-[18px]" />
           </a>
-          <a href={`mailto:${site.email}`} className="icon-btn" aria-label={`Email ${site.email}`}>
+          <a href={gmailComposeUrl(site.email)} target="_blank" rel="noopener noreferrer" className="icon-btn" aria-label={`Email ${site.email} in Gmail (opens in a new tab)`}>
             <Mail className="size-[18px]" aria-hidden="true" />
           </a>
         </div>

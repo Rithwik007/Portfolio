@@ -1,4 +1,4 @@
-import { GraduationCap, Sparkles, Briefcase } from 'lucide-react';
+import { GraduationCap, Sparkles, Briefcase, Trophy, BookOpen } from 'lucide-react';
 import { site } from '@/content/site';
 import { SectionHeader } from './SectionHeader';
 
@@ -16,9 +16,10 @@ export function About() {
             I like building software that is fast, useful and a little bit delightful.
           </p>
           <p className="mt-5 leading-relaxed text-fg-muted">
-            I&apos;m a {edu.current} Computer Science student at {edu.school}. I work across the full stack: React and
-            Next.js on the front, Node.js, Express and Java on the back, with MongoDB or PostgreSQL underneath. Right now
-            I&apos;m exploring Agentic AI and how LLMs can do real work inside products.
+            I&apos;m a {edu.current} Computer Science student at {edu.school} (CGPA {edu.cgpa}). I build full-stack apps
+            with React, Node.js, Express and MongoDB, write Java and Python for problem solving, and automate real
+            workflows with n8n and Gemini. I&apos;m looking for an internship where I can contribute to production
+            systems and keep growing.
           </p>
           <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent-soft px-3 py-1 text-xs text-accent">
             <Sparkles className="size-3.5" aria-hidden="true" /> Currently exploring Agentic AI systems
@@ -40,8 +41,13 @@ export function About() {
           <p className="mb-2 font-mono text-xs tracking-wider text-fg-subtle uppercase">Education</p>
           <h3 className="font-medium text-fg">{edu.school}</h3>
           <p className="mt-1 text-sm text-fg-muted">{edu.degree}</p>
-          <p className="mt-4 inline-flex rounded-md border border-line bg-bg-elevated px-2.5 py-1 font-mono text-xs text-fg-muted">
-            {edu.start} – {edu.end} · {edu.current}
+          <p className="mt-4 flex flex-wrap gap-2">
+            <span className="rounded-md border border-line bg-bg-elevated px-2.5 py-1 font-mono text-xs text-fg-muted">
+              {edu.start} – {edu.end} · {edu.current}
+            </span>
+            <span className="rounded-md border border-accent/25 bg-accent-soft px-2.5 py-1 font-mono text-xs text-accent">
+              CGPA {edu.cgpa}
+            </span>
           </p>
         </article>
 
@@ -55,6 +61,29 @@ export function About() {
               </div>
             ))}
           </dl>
+        </article>
+
+        <article className="card reveal p-8 md:col-span-2">
+          <Trophy className="mb-5 size-5 text-accent" aria-hidden="true" />
+          <p className="mb-4 font-mono text-xs tracking-wider text-fg-subtle uppercase">Competitive programming</p>
+          <ul className="space-y-2.5 text-sm leading-relaxed text-fg-muted">
+            {site.competitive.map((c) => (
+              <li key={c} className="flex gap-2.5">
+                <span className="mt-2 size-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                {c}
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <article className="card reveal p-8">
+          <BookOpen className="mb-5 size-5 text-accent" aria-hidden="true" />
+          <p className="mb-4 font-mono text-xs tracking-wider text-fg-subtle uppercase">Training</p>
+          <ul className="space-y-2.5 text-sm text-fg-muted">
+            {site.training.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
         </article>
       </div>
     </section>

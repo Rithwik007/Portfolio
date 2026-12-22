@@ -1,9 +1,8 @@
 import { projectsSchema, type ProjectInput } from '@portfolio/content';
 
 /*
- * Stacks below match each project's actual repository.
- * Only verifiable statements are listed as highlights. Add real numbers
- * (users, latency, etc.) here once you have measured them.
+ * Content mirrors the resume (apps/web/public/Rithwik_Racharla_Resume.pdf)
+ * and each project's repository. Keep the two in sync when either changes.
  */
 const raw: ProjectInput[] = [
   {
@@ -11,8 +10,8 @@ const raw: ProjectInput[] = [
     title: 'Habit Tracker',
     kind: 'Full-stack web app',
     description:
-      'Daily checklists and a monthly calendar grid with streaks, a Pomodoro timer, live weather and analytics charts. Push notifications and scheduled jobs keep streaks alive.',
-    tags: ['React 19', 'Vite', 'Express', 'MongoDB', 'Firebase Auth', 'Recharts'],
+      'Habit tracking with flexible recurrence schedules (daily, weekly, custom) and automatic streak calculation, shown in a monthly grid and a Recharts dashboard that updates instantly after each check-in.',
+    tags: ['React.js', 'Express', 'MongoDB', 'Recharts', 'CSS', 'Vercel'],
     image: '/habit_tracker.webp',
     imageAlt: 'Habit Tracker dashboard showing a monthly habit grid and progress charts',
     demoUrl: 'https://habit-tracker-web2.vercel.app/',
@@ -26,19 +25,19 @@ const raw: ProjectInput[] = [
       duration: '3 weeks',
       teamSize: 'Solo',
       challenge:
-        'Most habit apps are either a bare checklist or an overloaded dashboard. The goal was a tracker that is quick to use every day but still shows meaningful progress over a month.',
+        'Most habit apps are either a bare checklist or an overloaded dashboard, and few handle habits that are not daily. The goal was a tracker that is quick to use every day, supports any schedule and still shows meaningful progress over a month.',
       approach:
-        'Designed the data model around daily check-ins so streaks and monthly stats can be computed cheaply. Used Firebase for authentication and an Express + MongoDB API for habit data, with a React 19 + Vite frontend.',
+        'MongoDB stores habit documents with timestamps, and the Express API computes streaks and completion states on the server, so the React client stays simple and always shows consistent numbers.',
       solution:
-        'Built a monthly calendar grid, daily checklist, Pomodoro timer and weather widget, with Recharts analytics. Added web-push notifications and node-cron jobs for reminders, guarded against duplicate notifications.',
+        'Built flexible recurrence schedules (daily, weekly, custom), automatic streak calculation, a monthly grid and a Recharts dashboard that updates instantly after each check-in. Deployed on Vercel.',
       highlights: [
-        'Deployed to production on Vercel with a separate Express API',
-        'Push-notification reminders scheduled with cron jobs',
-        'Wrote a migration script to move user data without losing streaks',
+        'Daily, weekly and custom recurrence schedules',
+        'Server-side streak and completion calculation',
+        'Monthly grid plus Recharts analytics with instant updates',
       ],
       learnings: [
-        'Auth middleware needs clear fallbacks so a token edge case never locks users out.',
-        'Moving data between databases needs careful index planning.',
+        'Computing streaks on the server keeps every view consistent.',
+        'Schedules other than "daily" need careful date handling around week and month edges.',
       ],
       nextSteps: [
         'Predict burnout from completion patterns and suggest lighter days.',
@@ -51,10 +50,10 @@ const raw: ProjectInput[] = [
     title: 'Library Management System',
     kind: 'Full-stack web app',
     description:
-      'A digital system for the VNR VJIET department library with role-based access for admins, faculty and students. It covers borrowing, returns and fines through a JWT-secured REST API.',
-    tags: ['Node.js', 'Express', 'MongoDB Atlas', 'Mongoose', 'JWT', 'JavaScript'],
+      'A library platform for VNR VJIET with role-based dashboards for admins, faculty and students. A transaction engine records borrowing and returns and calculates overdue fines, and Web Push notifications keep users updated.',
+    tags: ['JavaScript', 'Node.js', 'Express.js', 'MongoDB', 'REST API', 'Web Push'],
     image: '/library_mgmt.webp',
-    imageAlt: 'Library Management System dashboard listing books and borrowing activity',
+    imageAlt: 'Library Management System landing page for the VNR VJIET department library',
     demoUrl: 'https://library-management-frontend-ten-tan.vercel.app/',
     repoUrl: 'https://github.com/Rithwik007/Library-Management',
     featured: true,
@@ -66,24 +65,56 @@ const raw: ProjectInput[] = [
       duration: '4 weeks',
       teamSize: 'Solo',
       challenge:
-        'The department library tracked books and borrowing by hand. It needed one system where admins, faculty and students each see only what their role allows.',
+        'The department library tracked books and borrowing by hand. It needed one system where admins, faculty and students each see only what their role allows, with fines handled automatically.',
       approach:
-        'Modelled users, books and transactions in MongoDB with Mongoose and designed a REST API with role-based access control on JWTs. Due dates and fines are calculated in Indian Standard Time so they are always correct.',
+        'Modelled users, books and transactions in MongoDB and designed a REST API with role-based access on JWTs. Every borrow and return is recorded as a transaction, so fines and history come from a single source of truth.',
       solution:
-        'Used atomic MongoDB updates ($inc) to keep stock counts consistent when several people borrow at once. Each role gets its own dashboard: admins see all books, users and logs, faculty can borrow for 14 days, students can read in the library.',
+        'Built role-based dashboards for Admin, Faculty and Students, a transaction engine that calculates fines for overdue books, Web Push notifications through Service Workers, and a knowledge-request module that connects students and faculty.',
       highlights: [
-        'Role-based access control for three user types',
-        'Atomic stock updates that prevent double-issuing a book',
-        'Automatic due-date and fine calculation',
+        'Role-based dashboards for three user types',
+        'Automatic overdue fine calculation with full transaction history',
+        'Real-time notifications with the Web Push API and Service Workers',
+        'Knowledge-request module between students and faculty',
       ],
       learnings: [
         'Counter updates must be atomic whenever several users act at the same time.',
         'Client and server must agree on one date and time standard.',
       ],
-      nextSteps: [
-        'Barcode scanning for faster mobile checkout.',
-        'Email availability reports for faculty.',
+      nextSteps: ['Barcode scanning for faster mobile checkout.', 'Email availability reports for faculty.'],
+    },
+  },
+  {
+    id: 'rr-restaurant-assistant',
+    title: 'RR Restaurant WhatsApp AI Assistant',
+    kind: 'AI automation',
+    description:
+      'A WhatsApp assistant built with n8n and Google Gemini that takes food orders, checks inventory and answers FAQs. Google Sheets acts as a live database, and LangChain memory keeps conversations in context.',
+    tags: ['n8n', 'Gemini API', 'WhatsApp API', 'Google Sheets', 'LangChain'],
+    imageAlt: 'Illustration of a WhatsApp chat with the RR Restaurant assistant',
+    repoUrl: 'https://github.com/Rithwik007/n8n_automation_usecase',
+    featured: true,
+    order: 3,
+    caseStudy: {
+      title: 'RR Restaurant WhatsApp AI Assistant',
+      subtitle: 'Food ordering and support over WhatsApp, run by an AI agent',
+      role: 'Automation & AI developer',
+      teamSize: 'Solo',
+      challenge:
+        'A small restaurant gets orders and repeat questions on WhatsApp all day. Answering every message by hand is slow and orders get lost.',
+      approach:
+        'Built an n8n workflow triggered by incoming WhatsApp messages. A LangChain agent powered by Google Gemini follows the restaurant rules and calls Google Sheets tools for inventory, orders and FAQs.',
+      solution:
+        'Customers can place orders, check availability, ask FAQs and see order status in a normal WhatsApp chat. Orders and inventory live in Google Sheets, and buffer memory (the last 10 messages per user) keeps replies context-aware.',
+      highlights: [
+        'End-to-end ordering over WhatsApp with no app to install',
+        'Google Sheets as a lightweight real-time database for orders and inventory',
+        'Conversation memory for natural, context-aware replies',
       ],
+      learnings: [
+        'Clear tool descriptions matter as much as the prompt when an agent chooses actions.',
+        'Short, chat-style replies work far better on WhatsApp than long answers.',
+      ],
+      nextSteps: ['Move orders to a real database with an admin dashboard.', 'Add online payment links to orders.'],
     },
   },
 ];

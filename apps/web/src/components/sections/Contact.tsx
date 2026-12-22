@@ -1,11 +1,12 @@
 import { Mail, ArrowUpRight } from 'lucide-react';
 import { site } from '@/content/site';
 import { GitHubIcon, LinkedInIcon } from '@/components/layout/Icons';
+import { gmailComposeUrl } from '@/lib/mail';
 import { SectionHeader } from './SectionHeader';
 import { ContactForm } from './ContactForm';
 
 const channels = [
-  { href: `mailto:${site.email}`, label: 'Email', value: site.email, Icon: Mail, external: false },
+  { href: gmailComposeUrl(site.email), label: 'Email · opens Gmail', value: site.email, Icon: Mail, external: true },
   { href: site.links.linkedin, label: 'LinkedIn', value: 'rithwik-racharla', Icon: LinkedInIcon, external: true },
   { href: site.links.github, label: 'GitHub', value: 'Rithwik007', Icon: GitHubIcon, external: true },
 ];

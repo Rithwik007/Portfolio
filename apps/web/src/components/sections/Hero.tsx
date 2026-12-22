@@ -3,6 +3,7 @@ import { ArrowRight, MapPin, Mail } from 'lucide-react';
 import { site } from '@/content/site';
 import { GitHubIcon, LinkedInIcon } from '@/components/layout/Icons';
 import { Typewriter } from './Typewriter';
+import { gmailComposeUrl } from '@/lib/mail';
 
 export function Hero() {
   const tech = site.skills.flatMap((g) => g.items);
@@ -16,7 +17,7 @@ export function Hero() {
             style={{ '--i': 0 } as React.CSSProperties}
           >
             <span className="size-2 animate-pulse-dot rounded-full bg-success" aria-hidden="true" />
-            Open to internships &amp; freelance work
+            Open to Software Engineering internships
           </p>
 
           <h1
@@ -58,7 +59,7 @@ export function Hero() {
               <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer" className="icon-btn" aria-label="LinkedIn profile (opens in a new tab)">
                 <LinkedInIcon className="size-[18px]" />
               </a>
-              <a href={`mailto:${site.email}`} className="icon-btn" aria-label={`Email ${site.email}`}>
+              <a href={gmailComposeUrl(site.email)} target="_blank" rel="noopener noreferrer" className="icon-btn" aria-label={`Email ${site.email} in Gmail (opens in a new tab)`}>
                 <Mail className="size-[18px]" aria-hidden="true" />
               </a>
             </div>

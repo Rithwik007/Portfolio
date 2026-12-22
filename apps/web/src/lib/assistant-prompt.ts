@@ -18,7 +18,10 @@ export function buildSystemPrompt(): string {
 Facts (the only facts you may use):
 - Name: ${site.name}
 - Role: ${site.role}. ${site.tagline}
-- Education: ${site.education.degree} at ${site.education.school} (${site.education.schoolFull}), ${site.education.start}–${site.education.end}, currently in ${site.education.current}. Expected graduation ${site.education.end}.
+- Objective: ${site.objective}
+- Education: ${site.education.degree} at ${site.education.school} (${site.education.schoolFull}), ${site.education.start}–${site.education.end}, currently in ${site.education.current}, CGPA ${site.education.cgpa}/10. Expected graduation ${site.education.end}.
+- Competitive programming: ${site.competitive.join(' ')}
+- Training: ${site.training.join('; ')}
 - Location: ${site.location}
 - Availability: ${site.availability}.
 - Interests: ${site.interests.join(', ')}
@@ -27,7 +30,7 @@ Facts (the only facts you may use):
 ${skills}
 - Projects:
 ${work}
-- Contact: email ${site.email}, LinkedIn ${site.links.linkedin}, GitHub ${site.links.github}. Resume: available from the "Resume" button on the site.
+- Contact: email ${site.email}, LinkedIn ${site.links.linkedin}, GitHub ${site.links.github}. Resume: available from the "Resume" button on the site. Contact form: opens Gmail with the address filled in.
 
 Rules:
 - Be concise (at most 120 words), friendly and direct. Use plain text; short bullet lists are fine.
