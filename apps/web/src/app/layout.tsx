@@ -1,75 +1,71 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
+import { getSiteUrl, site } from '@/content/site';
 import './globals.css';
-import { Providers } from './providers';
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-  weight: ['300', '400', '500', '600'],
-});
+const sans = Geist({ subsets: ['latin'], variable: '--ff-sans', display: 'swap' });
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--ff-mono', display: 'swap' });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-space-grotesk',
-  display: 'swap',
-  weight: ['300', '400', '500', '600', '700'],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-  weight: ['400', '500', '700'],
-});
+const siteUrl = getSiteUrl();
+const title = `${site.name} | ${site.role}`;
+const description = `Portfolio of ${site.name}, ${site.role.toLowerCase()} and CS undergrad at ${site.education.school}, Hyderabad. React, Node.js, Java and Agentic AI projects.`;
 
 export const metadata: Metadata = {
-  title: 'Rithwik Racharla — Full Stack Developer',
-  description: 'Portfolio of Rithwik Racharla — Full Stack Developer, Java Engineer, Agentic AI Enthusiast. CS Student at VNR VJIET, Hyderabad.',
-  keywords: ['Rithwik Racharla', 'Full Stack Developer', 'Java', 'React', 'Node.js', 'Portfolio', 'AI'],
-  authors: [{ name: 'Rithwik Racharla' }],
-  creator: 'Rithwik Racharla',
-  publisher: 'Rithwik Racharla',
-  robots: 'index, follow',
+  metadataBase: new URL(siteUrl),
+  title: { default: title, template: `%s | ${site.name}` },
+  description,
+  applicationName: `${site.name} Portfolio`,
+  keywords: [site.name, 'Full Stack Developer', 'Java', 'React', 'Next.js', 'Node.js', 'Portfolio', 'VNR VJIET', 'Hyderabad'],
+  authors: [{ name: site.name, url: site.links.github }],
+  creator: site.name,
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
-    locale: 'en_US',
-    url: 'https://rithwikracharla.dev',
-    title: 'Rithwik Racharla — Full Stack Developer',
-    description: 'Portfolio of Rithwik Racharla — Full Stack Developer, Java Engineer, Agentic AI Enthusiast.',
-    siteName: 'Rithwik Racharla Portfolio',
+    locale: 'en_IN',
+    url: '/',
+    siteName: `${site.name} Portfolio`,
+    title,
+    description,
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Rithwik Racharla — Full Stack Developer',
-    description: 'Portfolio of Rithwik Racharla — Full Stack Developer, Java Engineer, Agentic AI Enthusiast.',
-  },
-  verification: {
-    google: 'google-site-verification-code',
-  },
+  twitter: { card: 'summary_large_image', title, description },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#030305',
+  themeColor: '#09090b',
+  colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 5,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  url: siteUrl,
+  email: `mailto:${site.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Hyderabad', addressCountry: 'IN' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: site.education.schoolFull },
+  sameAs: [site.links.github, site.links.linkedin],
+  knowsAbout: site.skills.flatMap((g) => g.items),
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
-      <body className="bg-background text-foreground antialiased">
-        <Providers>{children}</Providers>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-fg"
+        >
+          Skip to content
+        </a>
+        {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        />
       </body>
     </html>
   );

@@ -8,13 +8,23 @@ dist
 build
 .next
 out
+next-env.d.ts
+*.tsbuildinfo
 
-# Environment files
+# Environment files (never commit secrets — use .env.example as the template)
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
+
+# Local AI / design tooling (kept on disk, not published)
+.agent/
+.agents/
+.claude/
+mcp_config.json
+stitch.json
+DESIGN.md
+SITE.md
+next-prompt.md
 
 # IDE
 .idea
@@ -36,15 +46,9 @@ pnpm-debug.log*
 # Testing
 coverage
 
-# Turbo
+# Turbo / Vercel
 .turbo
-
-# Vercel
 .vercel
-
-# TypeScript
-*.tsbuildinfo
 
 # Misc
 *.pem
-.vercel

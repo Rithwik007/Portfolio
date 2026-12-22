@@ -1,96 +1,114 @@
-import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
+import type { NextRequest } from 'next/server';
 import { chatRequestSchema } from '@portfolio/content';
+import { buildSystemPrompt } from '@/lib/assistant-prompt';
+import { clientIp, isSameOrigin, jsonError, readJson } from '@/lib/http';
+import { rateLimit } from '@/lib/rate-limit';
 
-export const runtime = 'edge';
+export const maxDuration = 30;
 
-const systemPrompt = `You are a helpful, professional, and friendly AI assistant for Rithwik Racharla's portfolio website. 
-Your goal is to answer questions about Rithwik's skills, experience, projects, and background. 
-Be concise, enthusiastic, and direct. Adopt a modern, technically-savvy tone.
-
-Here are Rithwik's details:
-- **Name**: Rithwik Racharla
-- **Current Role**: Computer Science Undergrad & Full Stack Developer / Java Engineer.
-- **Education**: B.Tech in Computer Science and Engineering at VNR VJIET, Hyderabad (Graduating in 2026).
-- **Interests**: Algorithms, Scalable Systems, Agentic AI research.
-- **Key Stats**: 2+ live projects, 300+ Data Structures and Algorithms (DSA) problems solved.
-- **Availability**: Open to internships, part-time roles, and freelance projects. Located in Hyderabad, India.
-- **Contact Details**:
-  - Email: rithwikracharla@gmail.com
-  - Phone: +91 7013560134
-  - GitHub: https://github.com/Rithwik007
-  - LinkedIn: https://www.linkedin.com/in/rithwik-racharla-488064211
-- **Technical Skills**:
-  - Languages: Java, JavaScript, TypeScript, Python, SQL, HTML/CSS
-  - Frontend: React 19, Vite, Next.js, Tailwind CSS, Framer Motion, Chart.js
-  - Backend & DBs: Node.js, Express.js, MongoDB, Supabase, PostgreSQL, JWT Auth, REST APIs
-  - Tools & AI: Git & GitHub, Docker, AWS, Vercel, Agentic AI, LLM APIs, DSA
-- **Projects**:
-  1. **Habit Tracker**: An interactive daily checklist and monthly calendar tracking application. Features include a Pomodoro-style timer, weather integration, and rich analytics charts. Built with React.js, Supabase auth, and Chart.js. Live demo: https://habit-tracker-web2.vercel.app/ | Source code: https://github.com/Rithwik007/habit-tracker-web2.git
-  2. **Library Management System**: A full-stack library digitization platform featuring role-based dashboards for students, faculty, and admins. Supports transaction workflows, fine management, and REST APIs. Built with Node.js, Express, MongoDB, React, and JWT. Live demo: https://library-management-frontend-ten-tan.vercel.app/ | Source code: https://github.com/Rithwik007/Library-Management.git
-
-If someone asks how to hire or get in touch with Rithwik, direct them to his email (rithwikracharla@gmail.com) or phone (+91 7013560134). Never make up details or provide information not listed here.`;
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_MODEL = 'openai/gpt-oss-20b';
+const SYSTEM_PROMPT = buildSystemPrompt();
 
 export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    
-    // Validate request body using content Zod schema
-    const validation = chatRequestSchema.safeParse(body);
-    if (!validation.success) {
-      return NextResponse.json({ error: 'Invalid request body schema.' }, { status: 400 });
-    }
+  if (!isSameOrigin(req)) return jsonError('Forbidden.', 403);
 
-    const { messages } = validation.data;
-    const apiKey = process.env.OPENAI_API_KEY;
-
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: 'OpenAI API key is missing. Please add OPENAI_API_KEY to your environment variables.' },
-        { status: 500 }
-      );
-    }
-
-    const openai = new OpenAI({ apiKey });
-
-    // Request gpt-3.5-turbo (free tier friendly) with stream enabled
-    const response = await openai.chat.completions.create({
-      model: 'gpt-3.5-turbo',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        ...messages.map(m => ({ role: m.role, content: m.content }))
-      ],
-      stream: true,
-      temperature: 0.7,
+  const limited = rateLimit('chat', clientIp(req), { limit: 15, windowMs: 5 * 60_000 });
+  if (!limited.ok) {
+    return jsonError('You are sending messages too quickly. Please wait a moment.', 429, {
+      'Retry-After': String(limited.retryAfter),
     });
+  }
 
-    // Create a stream to send response tokens back
-    const stream = new ReadableStream({
-      async start(controller) {
-        const encoder = new TextEncoder();
-        try {
-          for await (const chunk of response) {
-            const text = chunk.choices[0]?.delta?.content || '';
-            if (text) {
-              controller.enqueue(encoder.encode(text));
+  const parsed = chatRequestSchema.safeParse(await readJson(req));
+  if (!parsed.success) return jsonError('Invalid chat request.', 400);
+
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    console.error('[chat] GROQ_API_KEY is not set');
+    return jsonError('The assistant is not available right now.', 503);
+  }
+
+  const model = process.env.GROQ_MODEL || DEFAULT_MODEL;
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        stream: true,
+        temperature: 0.5,
+        max_completion_tokens: 600,
+        ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+        messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...parsed.data.messages],
+      }),
+      signal: AbortSignal.any([req.signal, AbortSignal.timeout(25_000)]),
+    });
+  } catch (err) {
+    console.error('[chat] upstream request failed:', err instanceof Error ? err.message : err);
+    return jsonError('The assistant is not available right now.', 502);
+  }
+
+  if (!upstream.ok || !upstream.body) {
+    // Log the provider's reason server-side only; never forward it to visitors.
+    console.error('[chat] Groq error', upstream.status, (await upstream.text().catch(() => '')).slice(0, 500));
+    return upstream.status === 429
+      ? jsonError('The assistant is busy. Please try again in a minute.', 429)
+      : jsonError('The assistant is not available right now.', 502);
+  }
+
+  // Convert the provider's SSE stream into a plain text stream of answer tokens.
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const reader = upstream.body.getReader();
+  let buffer = '';
+
+  const stream = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) {
+            controller.close();
+            return;
+          }
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
+
+          let emitted = false;
+          for (const line of lines) {
+            const data = line.startsWith('data:') ? line.slice(5).trim() : '';
+            if (!data || data === '[DONE]') continue;
+            try {
+              const text: unknown = JSON.parse(data)?.choices?.[0]?.delta?.content;
+              if (typeof text === 'string' && text) {
+                controller.enqueue(encoder.encode(text));
+                emitted = true;
+              }
+            } catch {
+              // Ignore keep-alive or partial lines.
             }
           }
-        } catch (err) {
-          controller.error(err);
-        } finally {
-          controller.close();
+          if (emitted) return;
         }
-      },
-    });
+      } catch (err) {
+        console.error('[chat] stream error:', err instanceof Error ? err.message : err);
+        controller.error(err);
+      }
+    },
+    cancel() {
+      void reader.cancel();
+    },
+  });
 
-    return new Response(stream, {
-      headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
-        'Cache-Control': 'no-cache',
-      },
-    });
-  } catch (error: any) {
-    console.error('Error in chat API route:', error);
-    return NextResponse.json({ error: error?.message || 'Server error occurred' }, { status: 500 });
-  }
+  return new Response(stream, {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
 }

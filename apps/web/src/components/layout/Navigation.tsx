@@ -1,131 +1,150 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { cn } from '@portfolio/ui';
+import { site } from '@/content/site';
 
-const navLinks = [
-  { href: '#about', label: 'About' },
-  { href: '#skills', label: 'Skills' },
-  { href: '#projects', label: 'Projects' },
-  { href: '#contact', label: 'Contact' },
+const links = [
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'contact', label: 'Contact' },
 ];
 
 export function Navigation() {
+  const [active, setActive] = useState<string>('');
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
+  // Highlight the section currently in view.
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const sections = links
+      .map((l) => document.getElementById(l.id))
+      .filter((el): el is HTMLElement => !!el);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      if (window.scrollY < window.innerHeight * 0.5) setActive('');
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
+  // Mobile menu: close on Escape or a click outside.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    const onClick = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!menuRef.current?.contains(t) && !toggleRef.current?.contains(t)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('click', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onClick);
+    };
+  }, [open]);
+
   return (
-    <nav
-      className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-        scrolled
-          ? 'bg-background/80 backdrop-blur-glass border-b border-border'
-          : 'bg-transparent'
-      )}
-      role="navigation"
-      aria-label="Main navigation"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center">
-            <Link
-              href="#hero"
-              className="text-xl font-display font-semibold text-foreground"
-              aria-label="Go to homepage"
-            >
-              RR
-            </Link>
-          </div>
-
-          <div className="hidden md:flex md:items-center md:space-x-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-            <a
-              href="/Resume_final_final.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-grad-primary text-background font-display font-bold text-xs tracking-wide transition-all hover:translate-y-[-1px] hover:shadow-glow-blue"
-            >
-              Resume ↗
-            </a>
-          </div>
-
-          <div className="flex md:hidden">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-menu"
-              aria-label="Toggle menu"
-            >
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                {mobileMenuOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                )}
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {mobileMenuOpen && (
-          <div id="mobile-menu" className="md:hidden py-4 border-t border-border">
-            <div className="flex flex-col space-y-4">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="text-base font-medium text-muted-foreground hover:text-foreground"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <a
-                href="/Resume_final_final.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-grad-primary text-background font-display font-bold text-xs tracking-wide text-center"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Resume ↗
-              </a>
-            </div>
-          </div>
+    <header className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+      <nav
+        aria-label="Main"
+        className={cn(
+          'flex w-full max-w-3xl items-center justify-between rounded-full border px-2 py-2 transition-[background-color,border-color,box-shadow] duration-300',
+          scrolled || open
+            ? 'border-line bg-bg/75 shadow-[0_8px_32px_-12px_rgb(0_0_0/0.8)] backdrop-blur-xl'
+            : 'border-transparent bg-transparent',
         )}
+      >
+        <a
+          href="#hero"
+          className="flex size-10 items-center justify-center rounded-full font-mono text-sm font-semibold text-fg transition-colors hover:text-accent"
+          aria-label={`${site.name}, back to top`}
+        >
+          {site.shortName}
+        </a>
+
+        <ul className="hidden items-center gap-1 md:flex">
+          {links.map((l) => (
+            <li key={l.id}>
+              <a
+                href={`#${l.id}`}
+                aria-current={active === l.id ? 'true' : undefined}
+                className={cn(
+                  'relative rounded-full px-4 py-2 text-sm transition-colors duration-200',
+                  active === l.id ? 'bg-surface-hover text-fg' : 'text-fg-muted hover:text-fg',
+                )}
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex items-center gap-2">
+          <a href={site.resume} target="_blank" rel="noopener" className="btn btn-primary hidden px-4 py-2 sm:inline-flex" data-magnetic>
+            Resume <ArrowUpRight className="size-4" aria-hidden="true" />
+          </a>
+          <button
+            ref={toggleRef}
+            type="button"
+            className="icon-btn md:hidden"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+          >
+            {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+          </button>
+        </div>
+      </nav>
+
+      <div
+        id="mobile-menu"
+        ref={menuRef}
+        hidden={!open}
+        className="absolute top-[4.5rem] right-4 left-4 rounded-2xl border border-line bg-bg/95 p-3 shadow-2xl backdrop-blur-xl md:hidden"
+      >
+        <ul className="flex flex-col">
+          {links.map((l) => (
+            <li key={l.id}>
+              <a
+                href={`#${l.id}`}
+                onClick={() => setOpen(false)}
+                className="block rounded-xl px-4 py-3 text-base text-fg-muted transition-colors hover:bg-surface hover:text-fg"
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+          <li className="mt-2">
+            <a href={site.resume} target="_blank" rel="noopener" onClick={() => setOpen(false)} className="btn btn-primary w-full">
+              Resume <ArrowUpRight className="size-4" aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
       </div>
-    </nav>
+    </header>
   );
 }

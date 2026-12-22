@@ -1,6 +1,6 @@
 {
   "name": "portfolio-monorepo",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "workspaces": [
     "apps/*",
@@ -10,16 +10,16 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
-    "db:push": "turbo run db:push"
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,css,json,md}\""
   },
   "devDependencies": {
-    "turbo": "^2.0.0",
-    "prettier": "^3.3.0",
-    "typescript": "^5.5.0"
+    "prettier": "^3.6.0",
+    "turbo": "^2.5.0",
+    "typescript": "^5.9.0"
   },
   "packageManager": "npm@11.13.0",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.9.0"
   }
 }

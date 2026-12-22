@@ -1,78 +1,66 @@
-# Premium Developer Portfolio Monorepo
+# Rithwik Racharla — Portfolio
 
-Welcome to the Next.js, TypeScript, and Turborepo monorepo codebase for Rithwik Racharla's portfolio website. This project has been rebuilt from a single-page HTML file into an industry-grade, highly scalable, and modular workspace.
+Personal portfolio built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4** and **TypeScript**, organised as a small Turborepo monorepo.
 
-## 🚀 Architecture Overview
+Live: https://portfolio-xi-gules-pzsso0bbxv.vercel.app
 
-This project is configured as a Turborepo monorepo with `npm` workspaces:
+## Features
+
+- Minimal dark design: zinc neutrals with a single mint accent; colours checked for WCAG AA contrast.
+- Pointer effects: custom cursor (dot + trailing ring, hover/label states, click ripple), card spotlights, magnetic buttons and a page glow. These only run on mouse/trackpad, and touch and `prefers-reduced-motion` users get the native experience.
+- Scroll progress bar and scroll reveals use CSS scroll-driven animations (no JavaScript).
+- AI assistant backed by **Groq** (`openai/gpt-oss-20b` by default). The panel's code loads only when opened. The API route has rate limits, input caps, a same-origin check and token limits, and visitors can't send `system` prompts.
+- Contact form delivered by email through **Resend**, with server-side validation, a honeypot and rate limiting.
+- SEO: metadata, Open Graph image, JSON-LD `Person`, `robots.txt`, `sitemap.xml`, web manifest and icon.
+- Security headers, no open image proxy, no secrets in the repo.
+
+## Structure
 
 ```
-portfolio/
-├── apps/
-│   └── web/                    # Next.js 14 App Router App (React 18 + TS)
-│       ├── src/
-│       │   ├── app/            # App Router pages & API routes
-│       │   │   ├── api/
-│       │   │   │   ├── chat/   # Server-side OpenAI streaming proxy
-│       │   │   │   └── contact/# Form validation & message receiver
-│       │   │   └── globals.css # Global styles + css variables
-│       │   ├── components/     # Feature sections & layout elements
-│       │   └── content/        # Project and case study data
-│       └── public/             # Static files (assets, profile picture, PDF)
-├── packages/
-│   ├── design-tokens/          # Visual token definitions & Tailwind preset
-│   ├── ui/                     # Modular component library (Radix + cn)
-│   └── content/                # Zod validation schemas and type exports
-├── turbo.json                  # Turborepo task pipeline config
-├── package.json                # Root workspace configuration
-└── README.md                   # Documentation (this file)
+apps/web/                  Next.js app
+  src/app/                 layout, page, API routes (chat, contact), SEO files
+  src/components/          layout (nav, footer, effects), sections, chat
+  src/content/             site.ts (personal details) and projects.ts
+  src/lib/                 rate limiter, HTTP helpers, assistant prompt
+packages/content/          zod schemas and shared limits
+packages/ui/               Dialog primitive + cn() helper
+packages/design-tokens/    Tailwind v4 theme (theme.css)
 ```
 
-## ✨ Features
+Edit your details in `apps/web/src/content/site.ts` and projects in `apps/web/src/content/projects.ts`. The UI, SEO metadata and the AI assistant all read from these two files.
 
-- **Futuristic Dark Matter Theme**: Designed with `#030305` bg, HSL gradients, and electric blue/violet accent schemes.
-- **Performance-Optimized Orbs**: CPU-friendly background lighting effects utilizing pure CSS gradients instead of JavaScript execution loops.
-- **Custom Cursor & Progress Bar**: Interactive dot + outline tracking with page scroll progress line indicator.
-- **Hero & Orbital Animations**: Greeting block with real-time text-typing effects, dynamic stat badges, and orbital planetary decorators around the profile photo.
-- **Bento About Grid**: Clean responsive layout showing bio quote, availability status, education timelines, and project counts.
-- **Technical Arsenal**: Grid categorizations showcasing Languages, Frontend, Backend, and Tooling skills.
-- **Featured Works Grid**: Alternating layout design displaying full-bleed mockups, description pills, source repository redirects, and custom Case Study modals powered by Dialog overlays.
-- **Working Contact Form**: Sleek contact input fields connected to `/api/contact` handling client/server validation via Zod schemas.
-- **AI Streaming Assistant**: Embedded client chat interface communicating with `/api/chat` server-side edge runtime proxy that streams tokens from OpenAI (using `gpt-3.5-turbo` for free-tier compatibility), keeping API keys strictly private.
+## Setup
 
-## 🛠️ Installation & Setup
+Requires Node.js 20.9+.
 
-1. **Verify Prerequisites**:
-   Ensure you have Node.js version 20+ installed.
+```bash
+npm install
+cp apps/web/.env.example apps/web/.env.local   # then fill in the keys
+npm run dev                                     # http://localhost:3000
+```
 
-2. **Clone and Install Dependencies**:
-   ```bash
-   npm install
-   ```
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `GROQ_API_KEY` | for the assistant | https://console.groq.com/keys |
+| `GROQ_MODEL` | no | defaults to `openai/gpt-oss-20b` |
+| `RESEND_API_KEY` | for the contact form | https://resend.com/api-keys |
+| `CONTACT_TO_EMAIL` | no | inbox that receives messages |
+| `CONTACT_FROM_EMAIL` | no | sender; keep `onboarding@resend.dev` until you verify a domain |
+| `NEXT_PUBLIC_SITE_URL` | recommended | canonical URL for SEO |
 
-3. **Configure Environment Variables**:
-   Create a `.env.local` file inside `apps/web/` (or copy `.env.example` at root into `.env`):
-   ```env
-   OPENAI_API_KEY=sk-your-openai-api-key # Required for Chatbot assistant
-   ```
+If a key is missing, the related feature shows a friendly "email me instead" message rather than breaking.
 
-4. **Start Development Server**:
-   Run the dev task to spin up the local Turborepo pipeline:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+## Scripts
 
-5. **Build for Production**:
-   Compile and optimize all monorepo packages for deployment:
-   ```bash
-   npm run build
-   ```
+```bash
+npm run build      # production build
+npm run lint       # ESLint (flat config)
+npm run typecheck  # TypeScript in every package
+npm run format     # Prettier
+```
 
-## 🌐 Deployment (Vercel)
+## Deployment (Vercel)
 
-To deploy this project to Vercel:
-1. Link your git repository to Vercel.
-2. Select the **Root Directory** settings in Vercel as `apps/web`.
-3. Vercel automatically detects Next.js inside the monorepo workspace. Set your environment variables (like `OPENAI_API_KEY`) in the Vercel dashboard.
-4. Deploy!
+1. Root Directory: `apps/web` (framework preset: Next.js).
+2. Add the environment variables above under Project → Settings → Environment Variables.
+3. Push to `main` to deploy.

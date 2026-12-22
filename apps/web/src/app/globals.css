@@ -1,81 +1,274 @@
-@import '@portfolio/design-tokens/src/css-vars.css';
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@portfolio/design-tokens/theme.css';
+
+/* Scan the shared UI package for class names too. */
+@source '../../../../packages/ui/src';
 
 @layer base {
   :root {
-    --background: 0 0% 3%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 3%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 217 91% 60%;
-    --radius: 0.5rem;
+    color-scheme: dark;
+    --mx: 50%;
+    --my: -20%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(94 234 212 / 0.25);
+    color: var(--color-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* Native cursor is hidden only while the custom cursor is running
+     (fine pointer + motion allowed). Text fields keep the text caret. */
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+  html.has-cursor :is(input, textarea, [contenteditable='true']) {
+    cursor: text !important;
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
+@layer components {
+  /* Page background: faint dot grid + soft accent glow that follows the pointer. */
+  .page-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(600px circle at var(--mx) var(--my), rgb(94 234 212 / 0.06), transparent 60%),
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgb(94 234 212 / 0.08), transparent 70%);
   }
-  body {
-    @apply bg-background text-foreground;
-    font-family: var(--body);
-    cursor: none;
-    overflow-x: hidden;
+  .page-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 80%);
   }
-  html {
-    scroll-behavior: smooth;
+
+  /* Card with a spotlight border/glow that tracks the pointer (vars set in Effects.tsx). */
+  .card {
+    @apply relative rounded-2xl border border-line bg-surface transition-colors duration-300;
+    isolation: isolate;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(400px circle at var(--cx, 50%) var(--cy, 50%), rgb(94 234 212 / 0.45), transparent 40%);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(500px circle at var(--cx, 50%) var(--cy, 50%), rgb(94 234 212 / 0.05), transparent 40%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .card:hover::before,
+  .card:hover::after {
+    opacity: 1;
+  }
+
+  .section-label {
+    @apply mb-3 flex items-center gap-3 font-mono text-xs tracking-widest text-accent uppercase;
+  }
+  .section-label::before {
+    content: '';
+    @apply h-px w-8 bg-accent/60;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-md border border-line bg-bg-elevated px-2.5 py-1 font-mono text-xs text-fg-muted transition-colors duration-200;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-[transform,background-color,border-color,color,box-shadow] duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-accent text-accent-fg hover:bg-accent-strong hover:shadow-[0_0_24px_-4px_rgb(94_234_212/0.6)];
+  }
+  .btn-ghost {
+    @apply border border-line-strong text-fg hover:border-fg-subtle hover:bg-surface;
+  }
+
+  .icon-btn {
+    @apply inline-flex size-10 items-center justify-center rounded-full border border-line text-fg-muted transition-colors duration-200 hover:border-line-strong hover:bg-surface hover:text-fg;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-line bg-bg-elevated px-4 py-3 text-sm text-fg placeholder:text-fg-subtle transition-colors duration-200 outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/15 aria-invalid:border-danger/60;
+  }
+
+  /* Custom cursor */
+  .cursor-dot,
+  .cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    pointer-events: none;
+    border-radius: 9999px;
+    will-change: transform;
+  }
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    background: var(--color-accent);
+  }
+  .cursor-ring {
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+    border: 1px solid rgb(94 234 212 / 0.5);
+    display: grid;
+    place-items: center;
+    transition:
+      width 0.25s var(--ease-out-expo),
+      height 0.25s var(--ease-out-expo),
+      margin 0.25s var(--ease-out-expo),
+      background-color 0.25s,
+      border-color 0.25s,
+      opacity 0.25s;
+  }
+  .cursor-ring[data-state='hover'] {
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    background: rgb(94 234 212 / 0.08);
+    border-color: rgb(94 234 212 / 0.8);
+  }
+  .cursor-ring[data-state='label'] {
+    width: 76px;
+    height: 76px;
+    margin: -38px 0 0 -38px;
+    background: var(--color-accent);
+    border-color: transparent;
+  }
+  .cursor-ring[data-pressed='true'] {
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+  }
+  .cursor-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-accent-fg);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .cursor-ring[data-state='label'] .cursor-label {
+    opacity: 1;
+  }
+  .cursor-ripple {
+    position: fixed;
+    z-index: 99;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-accent);
+    pointer-events: none;
+    animation: ripple 0.6s var(--ease-out-expo) forwards;
+  }
+  @keyframes ripple {
+    to {
+      transform: scale(6);
+      opacity: 0;
+    }
   }
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  /* Entrance animation for above-the-fold content. */
+  .enter {
+    animation: var(--animate-fade-up);
+    animation-delay: calc(var(--i, 0) * 90ms);
   }
-  .animate-delay-100 {
-    animation-delay: 100ms;
+
+  /* Scroll reveal with CSS scroll-driven animations. No JavaScript.
+     Browsers without support simply show the content. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
   }
-  .animate-delay-200 {
-    animation-delay: 200ms;
-  }
-  .animate-delay-300 {
-    animation-delay: 300ms;
-  }
-  .animate-delay-500 {
-    animation-delay: 500ms;
+
+  .marquee-mask {
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   }
 }
 
-#cursor-dot {
-  @apply fixed pointer-events-none z-[9998] w-1.5 h-1.5 rounded-full bg-blue transition-opacity duration-150;
-  transform: translate(-50%, -50%);
+/* Scroll progress bar, also scroll-driven with no JavaScript. */
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 2px;
+    z-index: 60;
+    background: linear-gradient(90deg, var(--color-accent), var(--color-accent-strong));
+    transform-origin: 0 50%;
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
 }
 
-#cursor-ring {
-  @apply fixed pointer-events-none z-[9997] w-10 h-10 rounded-full border border-blue/50 transition-all duration-300;
-  transform: translate(-50%, -50%);
-}
-
-.bg-orb {
-  @apply fixed rounded-full blur-[140px] pointer-events-none z-0;
-}
-
-.scroll-progress {
-  @apply fixed top-0 left-0 h-0.5 bg-gradient-to-r from-blue to-violet z-[9999] origin-left;
-  transform: scaleX(0);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    animation: none !important;
+  }
 }

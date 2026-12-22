@@ -1,23 +1,19 @@
-import { Hero } from '@/components/features/hero/Hero';
-import { About } from '@/components/features/about/About';
-import { Skills } from '@/components/features/skills/Skills';
-import { Projects } from '@/components/features/projects/Projects';
-import { Contact } from '@/components/features/contact/Contact';
-import { Chatbot } from '@/components/features/chatbot/Chatbot';
 import { Navigation } from '@/components/layout/Navigation';
 import { Footer } from '@/components/layout/Footer';
-import { Cursor } from '@/components/layout/Cursor';
-import { BackgroundOrbs } from '@/components/layout/BackgroundOrbs';
-import { ScrollProgress } from '@/components/layout/ScrollProgress';
+import { Effects } from '@/components/layout/Effects';
+import { Hero } from '@/components/sections/Hero';
+import { About } from '@/components/sections/About';
+import { Skills } from '@/components/sections/Skills';
+import { Projects } from '@/components/sections/Projects';
+import { Contact } from '@/components/sections/Contact';
+import { ChatLauncher } from '@/components/chat/ChatLauncher';
 
 export default function HomePage() {
   return (
     <>
-      <BackgroundOrbs />
-      <Cursor />
-      <ScrollProgress />
+      <Effects />
       <Navigation />
-      <main id="main-content" className="relative z-10">
+      <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <About />
         <Skills />
@@ -25,7 +21,7 @@ export default function HomePage() {
         <Contact />
       </main>
       <Footer />
-      <Chatbot />
+      <ChatLauncher />
     </>
   );
 }

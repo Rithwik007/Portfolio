@@ -1,0 +1,85 @@
+/*
+ * Portfolio design tokens — Tailwind v4 (CSS-first).
+ *
+ * Palette: near-black zinc neutrals + a single mint accent.
+ * Every text colour below is checked against --color-bg (#09090b) and
+ * --color-surface (#121215) for WCAG AA (≥ 4.5:1 for body text).
+ *   fg        #ededef  ≈ 17.4:1
+ *   fg-muted  #a1a1aa  ≈  7.8:1
+ *   fg-subtle #8a8a93  ≈  5.7:1
+ *   accent    #5eead4  ≈ 13.5:1
+ *
+ * Custom colours use their own names (bg, surface, line, fg, accent) so the
+ * default Tailwind palette (blue-400, emerald-500, …) stays intact.
+ */
+
+@theme {
+  /* Surfaces */
+  --color-bg: #09090b;
+  --color-bg-elevated: #0e0e11;
+  --color-surface: #121215;
+  --color-surface-hover: #17171b;
+  --color-line: #222228;
+  --color-line-strong: #33333b;
+
+  /* Text */
+  --color-fg: #ededef;
+  --color-fg-muted: #a1a1aa;
+  --color-fg-subtle: #8a8a93;
+
+  /* Accent (mint) */
+  --color-accent: #5eead4;
+  --color-accent-strong: #2dd4bf;
+  --color-accent-soft: rgb(94 234 212 / 0.1);
+  --color-accent-fg: #042f2e;
+
+  /* Status */
+  --color-success: #4ade80;
+  --color-danger: #f87171;
+
+  /* Type — the --ff-* variables are injected by next/font in layout.tsx */
+  --font-sans: var(--ff-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-up: fade-up 0.8s var(--ease-out-expo) both;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-blink: blink 1s step-end infinite;
+  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(74 222 128 / 0.5);
+    }
+    50% {
+      box-shadow: 0 0 0 6px rgb(74 222 128 / 0);
+    }
+  }
+}
